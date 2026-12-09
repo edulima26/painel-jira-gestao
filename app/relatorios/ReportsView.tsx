@@ -6,6 +6,7 @@ import Donut, { PALETTE, type DonutSlice } from "@/components/charts/Donut";
 import Kpi from "@/components/overview/Kpi";
 import PlanDeliveryTable from "@/components/overview/PlanDeliveryTable";
 import ProjectRow from "@/components/overview/ProjectRow";
+import TypeFilter, { matchesIssueType } from "@/components/overview/TypeFilter";
 import ProgressBar from "@/components/ProgressBar";
 import {
   HEALTH_LABELS,
@@ -120,6 +121,7 @@ export default function ReportsView({ fronts, projects, subtasks, doneTasks, cur
   const [tab, setTab] = useState<Tab>("visao");
   const [space, setSpace] = useState("todos");
   const [quarter, setQuarter] = useState("todos");
+  const [issueType, setIssueType] = useState("todos");
 
   const spaces = useMemo(
     () => Array.from(new Set(fronts.map((front) => front.space).filter((value): value is string => Boolean(value)))).sort(),
@@ -130,8 +132,12 @@ export default function ReportsView({ fronts, projects, subtasks, doneTasks, cur
   // Espaço vale para todo o relatório; trimestre vale para tudo, exceto a tabela planejado x entregue
   // (que já mostra os quatro trimestres lado a lado).
   const inSpace = useMemo(
-    () => projects.filter((project) => space === "todos" || frontById.get(project.frontId)?.space === space),
-    [projects, frontById, space],
+    () =>
+      projects.filter(
+        (project) =>
+          (space === "todos" || frontById.get(project.frontId)?.space === space) && matchesIssueType(project, issueType),
+      ),
+    [projects, frontById, space, issueType],
   );
   const scoped = useMemo(
     () => inSpace.filter((project) => quarter === "todos" || String(project.quarter) === quarter),
@@ -280,6 +286,7 @@ export default function ReportsView({ fronts, projects, subtasks, doneTasks, cur
             ))}
           </select>
         </div>
+        <TypeFilter projects={projects} value={issueType} onChange={setIssueType} id="rep-type" />
         <p className="pb-2 text-xs text-slate-400">{active.length} projetos na seleção (cancelados ficam de fora dos gráficos).</p>
       </section>
 

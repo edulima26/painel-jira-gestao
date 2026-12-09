@@ -25,6 +25,7 @@ interface RawProject {
   initial_planning: string | null;
   priority_name: string | null;
   priority_rank: number | null;
+  issue_type: string | null;
   jira_created_at: string | null;
   jira_resolved_at: string | null;
   jira_assignee_name: string | null;
@@ -73,7 +74,7 @@ export async function loadOverviewData(options: { withSubtasks?: boolean; space?
     supabase
       .from("projects")
       .select(
-        "id, work_front_id, jira_key, name, status, status_category, due_date, quarter_label, initial_planning, priority_name, priority_rank, jira_created_at, jira_resolved_at, jira_assignee_name, profiles:assignee_profile_id(full_name)",
+        "id, work_front_id, jira_key, name, status, status_category, due_date, quarter_label, initial_planning, priority_name, priority_rank, issue_type, jira_created_at, jira_resolved_at, jira_assignee_name, profiles:assignee_profile_id(full_name)",
       ),
     supabase
       .from("project_completion")
@@ -138,6 +139,7 @@ export async function loadOverviewData(options: { withSubtasks?: boolean; space?
         initialPlanning: project.initial_planning,
         priorityName: project.priority_name,
         priorityRank: project.priority_rank,
+        issueType: project.issue_type,
         createdAt: project.jira_created_at,
         resolvedAt: project.jira_resolved_at,
         totalActivities: Number(completion?.total_activities ?? 0),
