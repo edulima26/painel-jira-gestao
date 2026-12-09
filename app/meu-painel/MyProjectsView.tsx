@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { HealthBadge, JiraStatusBadge } from "@/components/overview/badges";
 import ProjectFilters from "@/components/overview/ProjectFilters";
 import ProjectRow from "@/components/overview/ProjectRow";
+import { matchesIssueType } from "@/components/overview/TypeFilter";
 import ProgressBar from "@/components/ProgressBar";
 import type { OpenTask, ProjectDetail } from "@/lib/my-data";
 import { formatDate, NO_OWNER_LABEL, type FrontInput, type Project, type Quarter } from "@/lib/overview";
@@ -36,6 +37,7 @@ export default function MyProjectsView({ fronts, projects, details, openTasks, c
   const [search, setSearch] = useState("");
   const [quarter, setQuarter] = useState("todos");
   const [front, setFront] = useState("todas");
+  const [type, setType] = useState("todos");
   const [reportId, setReportId] = useState<string | null>(null);
 
   const myFronts = useMemo(() => {
@@ -52,10 +54,11 @@ export default function MyProjectsView({ fronts, projects, details, openTasks, c
         (project) =>
           (term === "" || normalize(project.name).includes(term) || normalize(project.key).includes(term)) &&
           (quarter === "todos" || String(project.quarter) === quarter) &&
-          (front === "todas" || project.frontId === front),
+          (front === "todas" || project.frontId === front) &&
+          matchesIssueType(project, type),
       )
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [projects, search, quarter, front]);
+  }, [projects, search, quarter, front, type]);
 
   const filteredIds = useMemo(() => new Set(filtered.map((project) => project.id)), [filtered]);
   const visibleTasks = openTasks.filter((task) => filteredIds.has(task.projectId));
@@ -65,7 +68,7 @@ export default function MyProjectsView({ fronts, projects, details, openTasks, c
   const tasks = detail?.tasks ?? [];
   const doneTasks = tasks.filter((task) => task.isDone).length;
 
-  const hasFilters = search !== "" || quarter !== "todos" || front !== "todas";
+  const hasFilters = search !== "" || quarter !== "todos" || front !== "todas" || type !== "todos";
 
   function openReport(projectId: string) {
     setReportId(projectId);
@@ -84,6 +87,9 @@ export default function MyProjectsView({ fronts, projects, details, openTasks, c
       </div>
 
       <ProjectFilters
+        projects={projects}
+        type={type}
+        onTypeChange={setType}
         fronts={myFronts}
         currentQuarter={currentQuarter}
         quarter={quarter}
@@ -97,6 +103,7 @@ export default function MyProjectsView({ fronts, projects, details, openTasks, c
           setSearch("");
           setQuarter("todos");
           setFront("todas");
+          setType("todos");
         }}
       />
 

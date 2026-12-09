@@ -1,8 +1,13 @@
 "use client";
 
-import { QUARTERS, type FrontInput, type Quarter } from "@/lib/overview";
+import { QUARTERS, type FrontInput, type Project, type Quarter } from "@/lib/overview";
+import TypeFilter from "./TypeFilter";
 
 interface Props {
+  // Filtro opcional de tipo de card: aparece quando `projects` e `onTypeChange` são informados.
+  projects?: Project[];
+  type?: string;
+  onTypeChange?: (value: string) => void;
   fronts: FrontInput[];
   currentQuarter: Quarter;
   quarter: string;
@@ -17,6 +22,9 @@ interface Props {
 
 // Filtros compartilhados das páginas do analista: busca (opcional), trimestre e frente de trabalho.
 export default function ProjectFilters({
+  projects,
+  type = "todos",
+  onTypeChange,
   fronts,
   currentQuarter,
   quarter,
@@ -65,6 +73,7 @@ export default function ProjectFilters({
           ))}
         </select>
       </div>
+      {projects && onTypeChange ? <TypeFilter projects={projects} value={type} onChange={onTypeChange} /> : null}
       {hasFilters ? (
         <button type="button" className="btn-secondary" onClick={onReset}>
           Limpar filtros

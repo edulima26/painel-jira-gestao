@@ -5,6 +5,7 @@ import ProgressBar from "@/components/ProgressBar";
 import Kpi from "@/components/overview/Kpi";
 import PlanDeliveryTable from "@/components/overview/PlanDeliveryTable";
 import ProjectRow from "@/components/overview/ProjectRow";
+import TypeFilter, { matchesIssueType } from "@/components/overview/TypeFilter";
 import QuarterPanel from "@/components/overview/QuarterPanel";
 import {
   HEALTH_RANK,
@@ -47,9 +48,14 @@ interface Props {
   today: string;
 }
 
-export default function QuarterView({ fronts, projects, currentQuarter, today }: Props) {
+export default function QuarterView({ fronts, projects: allProjects, currentQuarter, today }: Props) {
   const [quarter, setQuarter] = useState<Quarter>(currentQuarter);
   const [scope, setScope] = useState<QuarterScope>("todos");
+  const [issueType, setIssueType] = useState("todos");
+  const projects = useMemo(
+    () => allProjects.filter((project) => matchesIssueType(project, issueType)),
+    [allProjects, issueType],
+  );
 
   const year = Number(today.slice(0, 4));
   const range = quarterRange(year, quarter);
@@ -118,6 +124,9 @@ export default function QuarterView({ fronts, projects, currentQuarter, today }:
   return (
     <div className="space-y-8">
       <section>
+        <div className="mb-4 max-w-xs">
+          <TypeFilter projects={allProjects} value={issueType} onChange={setIssueType} id="quarter-type" />
+        </div>
         <div className="flex flex-wrap gap-2">
           {QUARTERS.map((item) => (
             <button

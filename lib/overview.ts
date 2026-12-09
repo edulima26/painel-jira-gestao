@@ -48,6 +48,8 @@ export interface ProjectInput {
   initialPlanning: string | null;
   priorityName: string | null;
   priorityRank: number | null;
+  // Tipo de card no Jira (Tarefa, Bug, História...). Nulo até a próxima sincronização gravar o tipo.
+  issueType: string | null;
   createdAt: string | null;
   resolvedAt: string | null;
   totalActivities: number;

@@ -9,6 +9,7 @@ import {
   type Project,
   type Quarter,
 } from "@/lib/overview";
+import TypeFilter, { matchesIssueType } from "@/components/overview/TypeFilter";
 import DataQualityPanel from "./DataQualityPanel";
 import FrontCards from "./FrontCards";
 import KpiRow from "./KpiRow";
@@ -44,6 +45,7 @@ export default function DashboardView({ fronts, projects, currentQuarter, today 
   const [frontFilter, setFrontFilter] = useState("todas");
   const [ownerFilter, setOwnerFilter] = useState("todos");
   const [statusFilter, setStatusFilter] = useState("ativos");
+  const [typeFilter, setTypeFilter] = useState("todos");
 
   // Com uma frente selecionada, só aparecem analistas que são responsáveis por projetos dessa frente.
   const owners = useMemo(() => {
@@ -58,9 +60,10 @@ export default function DashboardView({ fronts, projects, currentQuarter, today 
       projects.filter(
         (project) =>
           (frontFilter === "todas" || project.frontId === frontFilter) &&
-          (ownerFilter === "todos" || (project.owner ?? NO_OWNER) === ownerFilter),
+          (ownerFilter === "todos" || (project.owner ?? NO_OWNER) === ownerFilter) &&
+          matchesIssueType(project, typeFilter),
       ),
-    [projects, frontFilter, ownerFilter],
+    [projects, frontFilter, ownerFilter, typeFilter],
   );
 
   const kpiProjects = useMemo(
@@ -90,7 +93,11 @@ export default function DashboardView({ fronts, projects, currentQuarter, today 
   const quality = useMemo(() => buildQuality(scopedProjects), [scopedProjects]);
 
   const hasFilters =
-    quarterFilter !== "todos" || frontFilter !== "todas" || ownerFilter !== "todos" || statusFilter !== "ativos";
+    quarterFilter !== "todos" ||
+    frontFilter !== "todas" ||
+    ownerFilter !== "todos" ||
+    statusFilter !== "ativos" ||
+    typeFilter !== "todos";
 
   function handleFrontChange(frontId: string) {
     setFrontFilter(frontId);
@@ -106,6 +113,7 @@ export default function DashboardView({ fronts, projects, currentQuarter, today 
     setFrontFilter("todas");
     setOwnerFilter("todos");
     setStatusFilter("ativos");
+    setTypeFilter("todos");
   }
 
   if (projects.length === 0) {
@@ -163,6 +171,7 @@ export default function DashboardView({ fronts, projects, currentQuarter, today 
             ))}
           </select>
         </div>
+        <TypeFilter projects={projects} value={typeFilter} onChange={setTypeFilter} />
         {hasFilters ? (
           <button type="button" className="btn-secondary" onClick={resetFilters}>
             Limpar filtros

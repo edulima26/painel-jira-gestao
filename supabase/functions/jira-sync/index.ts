@@ -423,6 +423,7 @@ Deno.serve(async (req: Request) => {
           jira_issue_id: issue.id,
           jira_key: issue.key,
           name: issue.fields.summary,
+          issue_type: issue.fields.issuetype?.name ?? null,
           assignee_profile_id: assigneeEmail ? profileByEmail.get(assigneeEmail) ?? null : null,
           jira_assignee_email: issue.fields.assignee?.emailAddress ?? null,
           jira_assignee_name: issue.fields.assignee?.displayName ?? null,
