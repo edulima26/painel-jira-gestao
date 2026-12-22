@@ -283,18 +283,21 @@ Deno.serve(async (req: Request) => {
     let quarterFields: JiraFieldDef[] = [];
     let planningFields: JiraFieldDef[] = [];
     let cardTypeFields: JiraFieldDef[] = [];
+    let devDateFields: JiraFieldDef[] = [];
     let customFieldsError: string | null = null;
     try {
-      const found = await findFieldsByName(connection.site_url, authHeader, ["trimestre", "planejamento inicial", "tipo do card"]);
+      const found = await findFieldsByName(connection.site_url, authHeader, ["trimestre", "planejamento inicial", "tipo do card", "entregue para desenvolvimento"]);
       quarterFields = found["trimestre"];
       planningFields = found["planejamento inicial"];
       cardTypeFields = found["tipo do card"];
+      devDateFields = found["entregue para desenvolvimento"];
     } catch (error) {
       customFieldsError = error instanceof Error ? error.message : "Falha ao buscar campos personalizados.";
     }
     const quarterIds = quarterFields.map((f) => f.id);
     const planningIds = planningFields.map((f) => f.id);
     const cardTypeIds = cardTypeFields.map((f) => f.id);
+    const devDateIds = devDateFields.map((f) => f.id);
 
     // Prioridades na ordem do Jira (a primeira é a mais alta): rank 0 = maior prioridade.
     const priorityRankById = new Map<string, number>();
@@ -326,6 +329,7 @@ Deno.serve(async (req: Request) => {
       ...quarterIds,
       ...planningIds,
       ...cardTypeIds,
+      ...devDateIds,
     ];
 
     const { data: scopeRow } = await serviceClient
@@ -429,6 +433,7 @@ Deno.serve(async (req: Request) => {
           name: issue.fields.summary,
           issue_type: issue.fields.issuetype?.name ?? null,
           card_type: pickFieldText(issue, cardTypeIds),
+          dev_delivered_at: pickFieldText(issue, devDateIds),
           assignee_profile_id: assigneeEmail ? profileByEmail.get(assigneeEmail) ?? null : null,
           jira_assignee_email: issue.fields.assignee?.emailAddress ?? null,
           jira_assignee_name: issue.fields.assignee?.displayName ?? null,
@@ -506,7 +511,7 @@ Deno.serve(async (req: Request) => {
       skipped_stories: skippedStoryList,
       story_types: countByIssueType(projectCandidates),
       parent_types: { stories: countByParentType(projectCandidates), tasks: countByParentType(taskIssues) },
-      custom_fields: { quarter: quarterFields, initial_planning: planningFields, card_type: cardTypeFields, error: customFieldsError },
+      custom_fields: { quarter: quarterFields, initial_planning: planningFields, card_type: cardTypeFields, dev_delivered: devDateFields, error: customFieldsError },
       populated: {
         epics_quarter: countPopulated(epicIssues, quarterIds),
         epics_initial_planning: countPopulated(epicIssues, planningIds),
