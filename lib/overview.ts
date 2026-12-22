@@ -50,6 +50,8 @@ export interface ProjectInput {
   priorityRank: number | null;
   // Tipo de card no Jira (Tarefa, Bug, História...). Nulo até a próxima sincronização gravar o tipo.
   issueType: string | null;
+  // Campo "Entregue para Desenvolvimento" do Jira (AAAA-MM-DD).
+  devDeliveredAt: string | null;
   createdAt: string | null;
   resolvedAt: string | null;
   totalActivities: number;
