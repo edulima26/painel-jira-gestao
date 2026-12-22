@@ -23,6 +23,7 @@ import {
   type SubtaskRow,
 } from "@/lib/overview";
 import CompletionTime, { type DoneTask } from "./CompletionTime";
+import DevelopmentTime from "./DevelopmentTime";
 import WeeklyReport from "./WeeklyReport";
 
 export type { DoneTask };
@@ -36,10 +37,11 @@ interface Props {
   today: string;
 }
 
-type Tab = "visao" | "planejado" | "atrasados" | "prazos" | "parados" | "tempo";
+type Tab = "visao" | "desenvolvimento" | "planejado" | "atrasados" | "prazos" | "parados" | "tempo";
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "visao", label: "Visão geral" },
+  { value: "desenvolvimento", label: "Com Desenvolvimento" },
   { value: "planejado", label: "Planejado x entregue" },
   { value: "atrasados", label: "Atrasados" },
   { value: "prazos", label: "Prazos e riscos" },
@@ -456,6 +458,8 @@ export default function ReportsView({ fronts, projects, subtasks, doneTasks, cur
       )}
 
       {tab === "tempo" && <CompletionTime projects={scoped} doneTasks={doneTasks} frontById={frontById} />}
+
+      {tab === "desenvolvimento" && <DevelopmentTime projects={active} frontById={frontById} today={today} />}
     </div>
   );
 }
